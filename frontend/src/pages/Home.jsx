@@ -70,6 +70,21 @@ function App() {
   const [search, setSearch] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
 
+  const [user, setUser] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem("user"));
+    } catch {
+      return null;
+    }
+  });
+
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    setUser(null);
+    navigate("/");
+  };
+
   const filteredMatches = matches.filter((match) => {
     const matchesTab =
       activeTab === "All Matches" ||
@@ -116,10 +131,17 @@ function App() {
           <button className="icon-btn" aria-label="Notifications">
             <Bell size={19} />
           </button>
-          <button className="login-btn" onClick={() => navigate("/login")}>
-            <Users size={16} />
-            Sign In
-          </button>
+          {user ? (
+            <button className="login-btn" onClick={() => navigate("/profile")}>
+              <Users size={16} />
+              {user.name || "My Account"}
+            </button>
+          ) : (
+            <button className="login-btn" onClick={() => navigate("/login")}>
+              <Users size={16} />
+              Sign In
+            </button>
+          )}
           <button
             className="mobile-menu icon-btn"
             onClick={() => setMenuOpen(!menuOpen)}
@@ -180,7 +202,7 @@ function App() {
           </div>
           <div>
             <Trophy />
-            <span><strong>ALL FORMATS</strong><small>Test · ODI · T20</small></span>
+            <span><strong>ALL FORMATS</strong><small>Test Ãƒâ€šÃ‚Â· ODI Ãƒâ€šÃ‚Â· T20</small></span>
           </div>
           <div>
             <Users />
@@ -248,7 +270,7 @@ function App() {
                       {match.team1.slice(0, 1)}
                     </div>
                     <strong>{match.team1}</strong>
-                    <span>{match.live ? match.score1 : "—"}</span>
+                    <span>{match.live ? match.score1 : "ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â"}</span>
                     <small>{match.live ? match.overs1 : match.overs1}</small>
                   </div>
 
@@ -259,7 +281,7 @@ function App() {
                       {match.team2.slice(0, 1)}
                     </div>
                     <strong>{match.team2}</strong>
-                    <span>{match.live ? match.score2 : "—"}</span>
+                    <span>{match.live ? match.score2 : "ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â"}</span>
                     <small>{match.live ? match.overs2 : match.overs2}</small>
                   </div>
                 </div>
@@ -296,12 +318,10 @@ function App() {
 
       <footer>
         <a href="#home" className="footer-brand">KRiK<span>BUZZ</span></a>
-        <p>Made for cricket fans. © 2026 Krikbuzz Live.</p>
+        <p>Made for cricket fans. Ãƒâ€šÃ‚Â© 2026 Krikbuzz Live.</p>
       </footer>
     </div>
   );
 }
 
 export default App;
-
-

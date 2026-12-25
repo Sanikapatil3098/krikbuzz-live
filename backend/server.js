@@ -5,6 +5,7 @@ const express = require("express");
 const cors = require("cors");
 const connectDB = require("./src/config/db");
 const authRoutes = require("./src/routes/authRoutes");
+const matchRoutes = require("./src/routes/matchRoutes");
 
 const app = express();
 
@@ -16,6 +17,8 @@ app.use(cors({
 app.use(express.json());
 // Authentication Routes
 app.use("/api/auth", authRoutes);
+// Match Routes
+app.use("/api/matches", matchRoutes);
 
 // Health check API
 app.get("/api/health", (req, res) => {
