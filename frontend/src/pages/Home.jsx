@@ -1,4 +1,4 @@
-
+﻿
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -18,6 +18,7 @@ import {
   X,
 } from "lucide-react";
 import "../App.css";
+import Navbar from "../components/Navbar";
 
 const matches = [
   {
@@ -64,7 +65,7 @@ const matches = [
   },
 ];
 
-function App() {
+function Home() {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState("All Matches");
   const [search, setSearch] = useState("");
@@ -101,56 +102,7 @@ function App() {
 
   return (
     <div className="app-shell">
-      <header className="topbar">
-        <a href="#home" className="brand">
-          <span className="brand-icon">
-            <Activity size={23} />
-          </span>
-          <span>
-            <strong>KRiK<span>BUZZ</span></strong>
-            <small>LIVE CRICKET CENTRE</small>
-          </span>
-        </a>
-
-        <nav className={`main-nav ${menuOpen ? "nav-open" : ""}`}>
-          {["Home", "Live Scores", "Schedule", "Results", "Teams"].map(
-            (item) => (
-              <a
-                href={`#${item.toLowerCase().replace(" ", "-")}`}
-                key={item}
-                className={item === "Home" ? "nav-active" : ""}
-                onClick={() => setMenuOpen(false)}
-              >
-                {item}
-              </a>
-            )
-          )}
-        </nav>
-
-        <div className="header-actions">
-          <button className="icon-btn" aria-label="Notifications">
-            <Bell size={19} />
-          </button>
-          {user ? (
-            <button className="login-btn" onClick={() => navigate("/profile")}>
-              <Users size={16} />
-              {user.name || "My Account"}
-            </button>
-          ) : (
-            <button className="login-btn" onClick={() => navigate("/login")}>
-              <Users size={16} />
-              Sign In
-            </button>
-          )}
-          <button
-            className="mobile-menu icon-btn"
-            onClick={() => setMenuOpen(!menuOpen)}
-            aria-label="Toggle navigation"
-          >
-            {menuOpen ? <X /> : <Menu />}
-          </button>
-        </div>
-      </header>
+      <Navbar />
 
       <main id="home">
         <section className="hero-section">
@@ -202,7 +154,7 @@ function App() {
           </div>
           <div>
             <Trophy />
-            <span><strong>ALL FORMATS</strong><small>Test Ãƒâ€šÃ‚Â· ODI Ãƒâ€šÃ‚Â· T20</small></span>
+            <span><strong>ALL FORMATS</strong><small>Test ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· ODI ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· T20</small></span>
           </div>
           <div>
             <Users />
@@ -270,7 +222,7 @@ function App() {
                       {match.team1.slice(0, 1)}
                     </div>
                     <strong>{match.team1}</strong>
-                    <span>{match.live ? match.score1 : "ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â"}</span>
+                    <span>{match.live ? match.score1 : "ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â"}</span>
                     <small>{match.live ? match.overs1 : match.overs1}</small>
                   </div>
 
@@ -281,7 +233,7 @@ function App() {
                       {match.team2.slice(0, 1)}
                     </div>
                     <strong>{match.team2}</strong>
-                    <span>{match.live ? match.score2 : "ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â"}</span>
+                    <span>{match.live ? match.score2 : "ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â"}</span>
                     <small>{match.live ? match.overs2 : match.overs2}</small>
                   </div>
                 </div>
@@ -318,10 +270,11 @@ function App() {
 
       <footer>
         <a href="#home" className="footer-brand">KRiK<span>BUZZ</span></a>
-        <p>Made for cricket fans. Ãƒâ€šÃ‚Â© 2026 Krikbuzz Live.</p>
+        <p>Made for cricket fans. ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â© 2026 Krikbuzz Live.</p>
       </footer>
     </div>
   );
 }
 
-export default App;
+export default Home;
+
