@@ -1,11 +1,33 @@
+
 import { useState } from "react";
-import axios from "axios";
-import { useNavigate } from "react-router-dom";
-import { Activity, LockKeyhole, Mail, User, ArrowRight } from "lucide-react";
+import { useNavigate, useLocation } from "react-router-dom";
+import {
+  Activity,
+  LockKeyhole,
+  Mail,
+  User,
+  ArrowRight
+} from "lucide-react";
+
+import useAuth from "../hooks/useAuth";
 
 export default function Auth({ mode = "login" }) {
   const navigate = useNavigate();
+  const location = useLocation();
+
+  const { login, signup } = useAuth();
+
   const isSignup = mode === "signup";
+
+  // Restore the originally requested protected page.
+  const from = location.state?.from;
+
+  const redirectTo =
+    from?.pathname &&
+    from.pathname !== "/login" &&
+    from.pathname !== "/signup"
+      ? `${from.pathname}${from.search || ""}${from.hash || ""}`
+      : "/";
 
   const [form, setForm] = useState({
     name: "",
@@ -17,31 +39,42 @@ export default function Auth({ mode = "login" }) {
   const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
+    setForm({
+      ...form,
+      [e.target.name]: e.target.value
+    });
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
     setError("");
     setLoading(true);
 
     try {
-      const endpoint = isSignup ? "signup" : "login";
+      if (isSignup) {
+        await signup({
+          name: form.name.trim(),
+          email: form.email.trim(),
+          password: form.password
+        });
+      } else {
+        await login({
+          email: form.email.trim(),
+          password: form.password
+        });
+      }
 
-      const response = await axios.post(
-        `http://localhost:5000/api/auth/${endpoint}`,
-        isSignup
-          ? form
-          : { email: form.email, password: form.password }
-      );
+      // AuthContext handles token and user persistence.
+      // Signup goes to Home; Login returns to requested page.
+      navigate(isSignup ? "/" : redirectTo, {
+        replace: true
+      });
 
-      localStorage.setItem("token", response.data.token);
-      localStorage.setItem("user", JSON.stringify(response.data.user));
-
-      navigate("/");
     } catch (err) {
       setError(
         err.response?.data?.message ||
+        err.message ||
         "Something went wrong. Please try again."
       );
     } finally {
@@ -150,6 +183,7 @@ export default function Auth({ mode = "login" }) {
           {isSignup && (
             <label style={styles.field}>
               <User size={18} />
+
               <input
                 style={styles.input}
                 name="name"
@@ -163,6 +197,7 @@ export default function Auth({ mode = "login" }) {
 
           <label style={styles.field}>
             <Mail size={18} />
+
             <input
               style={styles.input}
               type="email"
@@ -176,6 +211,7 @@ export default function Auth({ mode = "login" }) {
 
           <label style={styles.field}>
             <LockKeyhole size={18} />
+
             <input
               style={styles.input}
               type="password"
@@ -189,36 +225,77 @@ export default function Auth({ mode = "login" }) {
           </label>
 
           {error && (
-            <p role="alert" style={{ color: "#ff7777", fontSize: "14px" }}>
+            <p
+              role="alert"
+              style={{
+                color: "#ff7777",
+                fontSize: "14px"
+              }}
+            >
               {error}
             </p>
           )}
 
-          <button style={styles.submit} type="submit" disabled={loading}>
+          <button
+            style={{
+              ...styles.submit,
+              opacity: loading ? 0.7 : 1
+            }}
+            type="submit"
+            disabled={loading}
+          >
             {loading
               ? "Please wait..."
               : isSignup
                 ? "Create Account"
                 : "Sign In"}
-            {!loading && <ArrowRight size={17} style={{ marginLeft: "8px", verticalAlign: "middle" }} />}
+
+            {!loading && (
+              <ArrowRight
+                size={17}
+                style={{
+                  marginLeft: "8px",
+                  verticalAlign: "middle"
+                }}
+              />
+            )}
           </button>
         </form>
 
-        <p style={{ textAlign: "center", color: "#9aa8bb", marginTop: "25px" }}>
-          {isSignup ? "Already have an account?" : "New to Krikbuzz?"}{" "}
+        <p
+          style={{
+            textAlign: "center",
+            color: "#9aa8bb",
+            marginTop: "25px"
+          }}
+        >
+          {isSignup
+            ? "Already have an account?"
+            : "New to Krikbuzz?"}{" "}
+
           <button
             type="button"
             style={styles.link}
-            onClick={() => navigate(isSignup ? "/login" : "/signup")}
+            onClick={() =>
+              navigate(isSignup ? "/login" : "/signup")
+            }
           >
             {isSignup ? "Sign In" : "Create Account"}
           </button>
         </p>
 
-        <p style={{ textAlign: "center", marginTop: "20px" }}>
+        <p
+          style={{
+            textAlign: "center",
+            marginTop: "20px"
+          }}
+        >
           <button
             type="button"
-            style={{ ...styles.link, color: "#ffffff" }}
+            style={{
+              ...styles.link,
+              color: "#ffffff"
+            }}
             onClick={() => navigate("/")}
           >
             Back to Home

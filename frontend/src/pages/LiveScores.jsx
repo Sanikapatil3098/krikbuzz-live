@@ -5,7 +5,10 @@ import Navbar from "../components/Navbar";
 import "../App.css";
 import "./LiveScores.css";
 
-const API_URL = "http://localhost:5000/api/matches";
+const API_URL = `${
+  (import.meta.env.VITE_API_URL || "http://localhost:5000/api")
+    .replace(/\/+$/, "")
+}/matches`;
 
 function LiveScores() {
   const navigate = useNavigate();
@@ -135,19 +138,39 @@ function LiveScores() {
           ) : (
             <div className="scores-grid">
               {filteredMatches.map((match) => (
-                <article
-  className="scores-card"
-  key={match._id || match.id}
-  onClick={() => navigate(`/match/${match._id || match.id}`)}
-  role="button"
-  tabIndex={0}
-  onKeyDown={(e) => {
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      navigate(`/match/${match._id || match.id}`);
-    }
-  }}
-></article>
+                 
+               
+                  <article
+                    className="scores-card"
+                    key={match._id || match.id}
+                    onClick={() => navigate(`/matches/${match._id || match.id}`)}
+                    style={{ cursor: "pointer" }}
+                  >
+                    <div className="scores-card-top">
+                      <span>{match.format || "CRICKET"}</span>
+
+                      <span
+                        className={`match-status ${String(
+                          match.status || "upcoming"
+                        ).toLowerCase()}`}
+                      >
+                        {String(match.status || "upcoming").toUpperCase()}
+                      </span>
+                    </div>
+
+                    <div className="scores-team-row">
+                      <strong>{getTeamName(match.team1)}</strong>
+                      <span>VS</span>
+                      <strong>{getTeamName(match.team2)}</strong>
+                    </div>
+
+                    <div className="scores-card-bottom">
+                      <span>{match.venue || "Venue TBA"}</span>
+                      <span>View Match →</span>
+                    </div>
+                  </article>
+
+
               ))}
             </div>
           )}

@@ -1,6 +1,5 @@
 ﻿
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import {
   Activity,
   ArrowRight,
@@ -17,8 +16,10 @@ import {
   Users,
   X,
 } from "lucide-react";
+
 import "../App.css";
 import Navbar from "../components/Navbar";
+import useAuth from "../hooks/useAuth";
 
 const matches = [
   {
@@ -66,25 +67,11 @@ const matches = [
 ];
 
 function Home() {
-  const navigate = useNavigate();
+  const { user, isAuthenticated } = useAuth();
+
   const [activeTab, setActiveTab] = useState("All Matches");
   const [search, setSearch] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
-
-  const [user, setUser] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem("user"));
-    } catch {
-      return null;
-    }
-  });
-
-  const handleLogout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
-    setUser(null);
-    navigate("/");
-  };
 
   const filteredMatches = matches.filter((match) => {
     const matchesTab =
@@ -133,15 +120,20 @@ function Home() {
           <div className="hero-graphic" aria-hidden="true">
             <div className="graphic-circle circle-one" />
             <div className="graphic-circle circle-two" />
+
             <div className="graphic-ball">
               <CircleDot size={104} strokeWidth={0.8} />
             </div>
+
             <div className="graphic-caption">
               <Flame size={17} /> FEEL THE GAME
             </div>
+
             <div className="graphic-score">
               <span>LIVE CRICKET</span>
-              <strong>01 <small>/ 24</small></strong>
+              <strong>
+                01 <small>/ 24</small>
+              </strong>
               <span>MATCH CENTRE</span>
             </div>
           </div>
@@ -150,19 +142,34 @@ function Home() {
         <section className="stats-strip">
           <div>
             <Activity />
-            <span><strong>LIVE</strong><small>Match coverage</small></span>
+            <span>
+              <strong>LIVE</strong>
+              <small>Match coverage</small>
+            </span>
           </div>
+
           <div>
             <Trophy />
-            <span><strong>ALL FORMATS</strong><small>Test ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· ODI ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· T20</small></span>
+            <span>
+              <strong>ALL FORMATS</strong>
+              <small>Test · ODI · T20</small>
+            </span>
           </div>
+
           <div>
             <Users />
-            <span><strong>FAN ZONE</strong><small>Cricket community</small></span>
+            <span>
+              <strong>FAN ZONE</strong>
+              <small>Cricket community</small>
+            </span>
           </div>
+
           <div>
             <ShieldCheck />
-            <span><strong>REAL TIME</strong><small>Instant updates</small></span>
+            <span>
+              <strong>REAL TIME</strong>
+              <small>Instant updates</small>
+            </span>
           </div>
         </section>
 
@@ -172,9 +179,14 @@ function Home() {
               <div className="section-eyebrow">
                 <span className="live-dot" /> MATCH CENTRE
               </div>
-              <h2>Cricket <span>Central</span></h2>
+
+              <h2>
+                Cricket <span>Central</span>
+              </h2>
+
               <p>Follow every game, wherever you are.</p>
             </div>
+
             <button className="view-all">
               View all matches <ArrowRight size={16} />
             </button>
@@ -186,16 +198,21 @@ function Home() {
                 <button
                   key={tab}
                   onClick={() => setActiveTab(tab)}
-                  className={activeTab === tab ? "tab-active" : ""}
+                  className={
+                    activeTab === tab ? "tab-active" : ""
+                  }
                 >
                   {tab}
-                  {tab === "Live" && <span className="tab-dot" />}
+                  {tab === "Live" && (
+                    <span className="tab-dot" />
+                  )}
                 </button>
               ))}
             </div>
 
             <label className="search-box">
               <Search size={17} />
+
               <input
                 type="search"
                 placeholder="Search teams..."
@@ -209,43 +226,81 @@ function Home() {
             {filteredMatches.map((match) => (
               <article className="match-card" key={match.id}>
                 <div className="card-top">
-                  <span className="format-label">{match.format}</span>
-                  <span className={match.live ? "status-live" : "status-upcoming"}>
-                    {match.live && <span className="live-dot" />}
+                  <span className="format-label">
+                    {match.format}
+                  </span>
+
+                  <span
+                    className={
+                      match.live
+                        ? "status-live"
+                        : "status-upcoming"
+                    }
+                  >
+                    {match.live && (
+                      <span className="live-dot" />
+                    )}
                     {match.status}
                   </span>
                 </div>
 
                 <div className="teams-row">
                   <div className="team">
-                    <div className={`team-logo ${match.team1.toLowerCase()}`}>
+                    <div
+                      className={`team-logo ${match.team1.toLowerCase()}`}
+                    >
                       {match.team1.slice(0, 1)}
                     </div>
+
                     <strong>{match.team1}</strong>
-                    <span>{match.live ? match.score1 : "ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â"}</span>
-                    <small>{match.live ? match.overs1 : match.overs1}</small>
+
+                    <span>
+                      {match.live ? match.score1 : "—"}
+                    </span>
+
+                    <small>{match.overs1}</small>
                   </div>
 
                   <div className="versus">VS</div>
 
                   <div className="team">
-                    <div className={`team-logo ${match.team2.toLowerCase()}`}>
-                      {match.team2.slice(0, 1)}
+                    <div
+                      className={`team-logo ${match.team2.toLowerCase()}`}
+                    >
+                      {match.team2
+                        ? match.team2.slice(0, 1)
+                        : "?"}
                     </div>
+
                     <strong>{match.team2}</strong>
-                    <span>{match.live ? match.score2 : "ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â"}</span>
-                    <small>{match.live ? match.overs2 : match.overs2}</small>
+
+                    <span>
+                      {match.live ? match.score2 : "—"}
+                    </span>
+
+                    <small>{match.overs2}</small>
                   </div>
                 </div>
 
                 <div className="match-result">
-                  {match.live ? <Activity size={15} /> : <Clock3 size={15} />}
+                  {match.live ? (
+                    <Activity size={15} />
+                  ) : (
+                    <Clock3 size={15} />
+                  )}
+
                   {match.result}
                 </div>
 
                 <div className="card-footer">
-                  <span><CalendarDays size={14} /> {match.venue}</span>
-                  <button aria-label={`View ${match.team1} versus ${match.team2}`}>
+                  <span>
+                    <CalendarDays size={14} />
+                    {match.venue}
+                  </span>
+
+                  <button
+                    aria-label={`View ${match.team1} versus ${match.team2}`}
+                  >
                     <ChevronRight size={18} />
                   </button>
                 </div>
@@ -253,7 +308,9 @@ function Home() {
             ))}
 
             {filteredMatches.length === 0 && (
-              <p className="empty-state">No matching matches found.</p>
+              <p className="empty-state">
+                No matching matches found.
+              </p>
             )}
           </div>
         </section>
@@ -262,19 +319,24 @@ function Home() {
           <div>
             <span>MORE THAN JUST CRICKET</span>
             <h2>Stay connected to the game.</h2>
-            <p>Scores, insights and cricket action in one place.</p>
+            <p>
+              Scores, insights and cricket action in one place.
+            </p>
           </div>
+
           <ArrowRight size={30} />
         </section>
       </main>
 
       <footer>
-        <a href="#home" className="footer-brand">KRiK<span>BUZZ</span></a>
-        <p>Made for cricket fans. ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â© 2026 Krikbuzz Live.</p>
+        <a href="#home" className="footer-brand">
+          KRiK<span>BUZZ</span>
+        </a>
+
+        <p>Made for cricket fans. © 2026 Krikbuzz Live.</p>
       </footer>
     </div>
   );
 }
 
 export default Home;
-

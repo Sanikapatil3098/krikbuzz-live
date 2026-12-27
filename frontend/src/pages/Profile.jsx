@@ -6,30 +6,31 @@ import {
   Mail,
   User,
   ShieldCheck,
-  LockKeyhole,
   KeyRound,
   ChevronRight
 } from "lucide-react";
 
+import useAuth from "../hooks/useAuth";
+
 export default function Profile() {
   const navigate = useNavigate();
+  const { user, logout, loading } = useAuth();
 
-  let user = null;
-
-  try {
-    user = JSON.parse(localStorage.getItem("user"));
-  } catch {
-    user = null;
+  if (loading) {
+    return (
+      <main style={mainStyle}>
+        <p>Loading profile...</p>
+      </main>
+    );
   }
 
-  if (!localStorage.getItem("token") || !user) {
+  if (!user) {
     return <Navigate to="/login" replace />;
   }
 
   const handleLogout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
-    navigate("/login");
+    logout();
+    navigate("/login", { replace: true });
   };
 
   return (
@@ -57,7 +58,7 @@ export default function Profile() {
 
           <p style={subtitleStyle}>
             <ShieldCheck size={16} />
-            Krikbuzz Fan Account
+            Krikbuzz {user.role?.toLowerCase() === "admin" ? "Admin" : "Fan"} Account
           </p>
         </div>
 
@@ -85,44 +86,7 @@ export default function Profile() {
             </strong>
           </div>
         </div>
-
-        <div style={fieldStyle}>
-          <LockKeyhole color="#a5f34c" size={24} />
-
-          <div style={contentStyle}>
-            <small style={labelStyle}>Password</small>
-
-            <strong style={valueStyle}>
-              {"••••••••••"}
-            </strong>
-
-            <small style={helperStyle}>
-              Your password is securely protected.
-            </small>
-          </div>
-        </div>
-
-        {/* Security Settings */}
-        <h3 style={headingStyle}>Security Settings</h3>
-
-        <button
-          onClick={() => navigate("/change-password")}
-          style={changePasswordStyle}
-        >
-          <KeyRound size={22} color="#a5f34c" />
-
-          <div style={{ flex: 1, textAlign: "left" }}>
-            <strong style={{ color: "white", display: "block" }}>
-              Change Password
-            </strong>
-
-            <small style={{ color: "#9ca9bb" }}>
-              Update your account password
-            </small>
-          </div>
-
-          <ChevronRight color="#a5f34c" size={20} />
-        </button>
+  
 
         {/* Logout */}
         <button
@@ -234,12 +198,6 @@ const valueStyle = {
   fontSize: "15px",
   fontWeight: "600",
   overflowWrap: "anywhere"
-};
-
-const helperStyle = {
-  color: "#8996a8",
-  fontSize: "12px",
-  marginTop: "3px"
 };
 
 const changePasswordStyle = {

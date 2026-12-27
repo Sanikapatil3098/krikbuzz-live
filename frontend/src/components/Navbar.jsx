@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import {
@@ -8,17 +9,14 @@ import {
   X
 } from "lucide-react";
 
+import useAuth from "../hooks/useAuth";
+
 function Navbar() {
   const navigate = useNavigate();
-  const [menuOpen, setMenuOpen] = useState(false);
 
-  const [user, setUser] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem("user"));
-    } catch {
-      return null;
-    }
-  });
+  const { user, isAuthenticated } = useAuth();
+
+  const [menuOpen, setMenuOpen] = useState(false);
 
   const links = [
     { name: "Home", path: "/" },
@@ -28,22 +26,21 @@ function Navbar() {
     { name: "Teams", path: "/teams" }
   ];
 
-  const handleLogout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
-    setUser(null);
-    navigate("/");
-  };
-
   return (
     <header className="topbar">
-      <NavLink to="/" className="brand" onClick={() => setMenuOpen(false)}>
+      <NavLink
+        to="/"
+        className="brand"
+        onClick={() => setMenuOpen(false)}
+      >
         <span className="brand-icon">
           <Activity size={23} />
         </span>
 
         <span>
-          <strong>KRiK<span>BUZZ</span></strong>
+          <strong>
+            KRiK<span>BUZZ</span>
+          </strong>
           <small>LIVE CRICKET CENTRE</small>
         </span>
       </NavLink>
@@ -65,22 +62,31 @@ function Navbar() {
       </nav>
 
       <div className="header-actions">
-        <button className="icon-btn" aria-label="Notifications">
+        <button
+          className="icon-btn"
+          aria-label="Notifications"
+        >
           <Bell size={19} />
         </button>
 
-        {user ? (
+        {isAuthenticated ? (
           <button
             className="login-btn"
-            onClick={() => navigate("/profile")}
+            onClick={() => {
+              setMenuOpen(false);
+              navigate("/profile");
+            }}
           >
             <Users size={16} />
-            {user.name || "My Account"}
+            {user?.name || "My Account"}
           </button>
         ) : (
           <button
             className="login-btn"
-            onClick={() => navigate("/login")}
+            onClick={() => {
+              setMenuOpen(false);
+              navigate("/login");
+            }}
           >
             <Users size={16} />
             Sign In
